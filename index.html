@@ -191,7 +191,7 @@ longShot:'Long shot!',foulBox:n=>`${n} fouls in the box: penalty!`,shotT:'CHANCE
 shotSteps:(p,o)=>[`${p}: the card that won the duel takes the shot.`,`Lay it on ${o}'s goalkeeper, strike icon over the save icon.`,'Ball outside the save area? GOAL! Inside? Saved!'],
 lsSteps:(p,o)=>[`${p}: pick a card for a long shot and lay it on ${o}'s goalkeeper.`,'A long shot only counts if the ball lands clearly outside the save area. Touching the edge is a save.'],
 evAdv:n=>`${n} wins midfield and moves forward.`,evSteal:n=>`${n} steals the ball!`,evChance:n=>`${n} gets past the defender! Chance on goal!`,evClear:n=>`${n} clears it. Counterattack!`,evCorner:'Tie! Corner kick: the attack goes on.',evKeep:n=>`Tie! ${n} keeps the ball.`,evGoal:(n,m)=>`${m}' GOAL! ${n}`,evSave:(n,m)=>`${m}' ${n}'s goalkeeper saves it!`,
-h1:'1st half',h2:'2nd half',halftime:'Halftime',htSteps:['Everyone comes back: pick up all your used cards.','Make subs now if you want (3 per player).','You can change your formation too.'],secondHalf:'Second half',kickoffN:n=>`${n} kicks off the second half.`,goalOf:n=>`${n}'s goal`,
+h1:'1st half',h2:'2nd half',halftime:'Halftime',oHt:n=>`${n} starts the second half.`,oHtSteps:['Take a break and check the score.','Make subs now if you want (you have 3 each).'],timeline:'Goals',htSteps:['Everyone comes back: pick up all your used cards.','Make subs now if you want (3 per player).','You can change your formation too.'],secondHalf:'Second half',kickoffN:n=>`${n} kicks off the second half.`,goalOf:n=>`${n}'s goal`,
 tlGoal:(n,k)=>`GOAL! ${n}`+(k==='long'?' (long shot)':k==='pen'?' (penalty)':k==='fk'?' (free kick)':''),tlSave:(k,n)=>`${k}'s goalkeeper saves ${n}'s shot`,shotsLine:(a,x,b,y)=>`Shots: ${a} ${x} · ${b} ${y}`,
 legal:'A home game for your own collector cards. Not made by or connected to Panini or FIFA.',
 rulesH:[['Before the match',['Each player uses 14 cards: 11 starters and 3 subs.','Exactly 1 goalkeeper, and no more than 5 players in defense, midfield or attack.','Pick a formation (4-4-2, 4-3-3, 3-5-2...) and lay the cards face down: goalkeeper and defenders at the bottom, forwards at the top.','A coin toss decides who starts.']],
@@ -231,7 +231,7 @@ longShot:'¡Remate de lejos!',foulBox:n=>`Falta de ${n} en el área: ¡penal!`,s
 shotSteps:(p,o)=>[`${p}: patea la carta que ganó el duelo.`,`Ponela sobre el arquero de ${o}, con el ícono de remate sobre el de atajada.`,'¿La pelota quedó fuera de la zona de atajada? ¡GOL! ¿Adentro? ¡Atajada!'],
 lsSteps:(p,o)=>[`${p}: elegí una carta para patear de lejos y ponela sobre el arquero de ${o}.`,'De lejos solo es gol si la pelota queda claramente fuera de la zona de atajada. Si toca el borde, es atajada.'],
 evAdv:n=>`${n} gana el medio y avanza.`,evSteal:n=>`¡${n} recupera la pelota!`,evChance:n=>`¡${n} pasa al defensor! ¡Ocasión de gol!`,evClear:n=>`${n} despeja. ¡Contraataque!`,evCorner:'¡Empate! Córner: el ataque sigue.',evKeep:n=>`¡Empate! ${n} mantiene la pelota.`,evGoal:(n,m)=>`${m}' ¡GOL de ${n}!`,evSave:(n,m)=>`${m}' ¡Atajó el arquero de ${n}!`,
-h1:'1er tiempo',h2:'2do tiempo',halftime:'Entretiempo',htSteps:['Vuelven todos: levantá tus cartas usadas.','Si querés, hacé cambios ahora (3 por jugador).','También podés cambiar la formación.'],secondHalf:'Segundo tiempo',kickoffN:n=>`Saca ${n} en el segundo tiempo.`,goalOf:n=>`Arco de ${n}`,
+h1:'1er tiempo',h2:'2do tiempo',halftime:'Entretiempo',oHt:n=>`${n} empieza el segundo tiempo.`,oHtSteps:['Tomen un respiro y miren el marcador.','Si querés, hacé cambios ahora (3 cada uno).'],timeline:'Goles',htSteps:['Vuelven todos: levantá tus cartas usadas.','Si querés, hacé cambios ahora (3 por jugador).','También podés cambiar la formación.'],secondHalf:'Segundo tiempo',kickoffN:n=>`Saca ${n} en el segundo tiempo.`,goalOf:n=>`Arco de ${n}`,
 tlGoal:(n,k)=>`¡GOL de ${n}!`+(k==='long'?' (de lejos)':k==='pen'?' (de penal)':k==='fk'?' (de tiro libre)':''),tlSave:(k,n)=>`El arquero de ${k} le ataja a ${n}`,shotsLine:(a,x,b,y)=>`Remates: ${a} ${x} · ${b} ${y}`,
 legal:'Un juego casero para tus propias figuritas. No es de Panini ni de la FIFA.',
 rulesH:[['Antes del partido',['Cada jugador usa 14 cartas: 11 titulares y 3 suplentes.','Exactamente 1 arquero, y no más de 5 jugadores en defensa, medio o ataque.','Elegí una formación (4-4-2, 4-3-3, 3-5-2...) y poné las cartas boca abajo: arquero y defensores abajo, delanteros arriba.','Un sorteo decide quién empieza.']],
@@ -256,9 +256,11 @@ const pname=p=>S.names[p]||'?';
 const ballIcon='<svg><use href="#ball"/></svg>';
 
 const minute=()=>{const b=(M.half-1)*45;return M.d>M.per?`${b+45}+${M.d-M.per}`:String(b+Math.min(45,Math.round(M.d*45/M.per)))};
+const oH1=()=>Math.ceil(M.size/2);
+const oMin=r=>{const n=M.size,h=oH1();return r<h?Math.round((r+1)*45/h):45+Math.round((r-h+1)*45/(n-h))};
 const cardsOf=p=>M.mode==='flow'&&M.yel?'<i class="yc"></i>'.repeat(M.yel[p])+'<i class="rc"></i>'.repeat(M.red[p]):'';
 function sb(){const l=L();
-const lab=M.phase==='end'?l.final:M.mode==='flow'?(M.phase==='ht'?l.halftime:`${minute()}' · ${M.half===1?l.h1:l.h2}`):(M.size?l.round(Math.min(M.round+1,M.size),M.size):l.roundN(M.round+1));
+const lab=M.phase==='end'?l.final:M.mode==='flow'?(M.phase==='ht'?l.halftime:`${minute()}' · ${M.half===1?l.h1:l.h2}`):(M.phase==='ht'?l.halftime:M.size?`${oMin(Math.min(M.round,M.size-1))}' · ${M.round<oH1()?l.h1:l.h2}`:l.roundN(M.round+1));
 return `<div class="sb"><div class="n">${M.attacker===0&&M.phase!=='end'?ballIcon:''}<span>${esc(pname(0))}</span>${cardsOf(0)}</div>
 <div class="sc">${M.score[0]} - ${M.score[1]}<small>${esc(lab)}</small></div>
 <div class="n">${cardsOf(1)}<span>${esc(pname(1))}</span>${M.attacker===1&&M.phase!=='end'?ballIcon:''}</div></div>`}
@@ -288,29 +290,31 @@ function renderPlay(){
     <ol class="steps" style="text-align:left;margin-top:16px">${pr.map((x,i)=>`<li class="${i===pr.length-1?'on':''}">${esc(x)}</li>`).join('')}</ol>
     <div class="row"><button class="btn go" data-act="kick">${esc(l.kickoff)}</button><button class="btn sm" data-act="quit">${esc(l.quit)}</button></div></div>`;return}
   if(M.phase==='real'){
-    const stat=M.stat,ms=stat?MATCH[stat]:null,act=g?(M.step||0):(stat?4:1);
-    const subs=[0,1].map(p=>`<button class="btn" data-act="sub" data-p="${p}" ${M.subs[p]>0?'':'disabled'}>${esc(l.useSub(pname(p),M.subs[p]))}</button>`).join('');
-    const pen=stat&&!M.foul[o]&&!M.tie?`<button class="btn" data-act="pen">${esc(l.penBtn(B))}</button>`:'';
-    const steps=[l.rSub(A,B),stat?l.rChose(A,sn[stat]):l.rPick(A),stat?l.rAnswer(B,sn[ms]):l.rAnswerG(B),l.flip,M.tie?l.tieTot:stat?l.rType(A,sn[stat],B,sn[ms]):l.rTypeG];
-    const list=g?`<ol class="steps">${steps.map((x,i)=>`<li class="${i<act?'ok':i===act?'on':''}">${esc(x)}</li>`).join('')}</ol>`:(act===1?`<p style="font-weight:800;font-size:19px;margin:0 0 12px">${esc(l.rPick(A))}</p>`:'');
-    const done=`<button class="btn go" data-act="step">${esc(l.gDone)}</button>`;
-    let body='';
-    if(act===0)body=`<div class="row">${subs}</div><div class="row" style="margin-top:10px">${done}</div>`;
-    else if(act===1)body=`<div class="row">${['att','def','ctl'].map(k=>`<button class="btn go" data-act="stat" data-v="${k}" style="background:${SCOL[k]};border-color:${SCOL[k]};color:#111">${esc(sn[k])}</button>`).join('')}</div>`;
-    else if(act===2)body=`<div class="row">${done}${pen}</div>`;
-    else if(act===3)body=`<div class="row">${done}</div>`;
+    const stat=M.stat,ms=stat?MATCH[stat]:null,t=M.tie;
+    const subs=[0,1].map(p=>`<button class="btn sm" data-act="sub" data-p="${p}" ${M.subs[p]>0?'':'disabled'}>${esc(l.useSub(pname(p),M.subs[p]))}</button>`).join('');
+    const pen=stat&&!M.foul[o]&&!t?`<button type="button" class="btn" data-act="pen">${esc(l.penBtn(B))}</button>`:'';
+    const steps=stat?[l.rChose(A,sn[stat]),l.rAnswer(B,sn[ms]),l.flip,t?l.tieTot:l.rType(A,sn[stat],B,sn[ms])]:[l.rPick(A),l.rAnswerG(B),l.flip,l.rTypeG];
+    const on=stat?3:0;
+    const list=g?`<ol class="steps">${steps.map((x,i)=>`<li class="${i===on?'on':''}">${esc(x)}</li>`).join('')}</ol>`:`<p style="font-weight:800;font-size:19px;margin:0 0 12px">${esc(steps[on])}</p>`;
+    let body;
+    if(!stat)body=`<div class="row">${['att','def','ctl'].map(k=>`<button class="btn go" data-act="stat" data-v="${k}" style="background:${SCOL[k]};border-color:${SCOL[k]};color:#111">${esc(sn[k])}</button>`).join('')}</div>`;
     else{
-      const t=M.tie,vv=M.vals||['',''];
+      const vv=M.vals||['',''];
       const fld=(id,lab,col,val,ro,max)=>`<div><label for="${id}"><span class="dot" style="background:${col}"></span>${esc(lab)}</label><input id="${id}" class="num" type="number" inputmode="numeric" min="0" max="${max}" value="${val}" ${ro?'readonly':''}></div>`;
       body=`<form id="realForm" novalidate><div class="two">
         ${fld('rA',`${A}: ${sn[stat]}`,SCOL[stat],t?vv[0]:'',t,99)}${fld('rD',`${B}: ${sn[ms]}`,SCOL[ms],t?vv[1]:'',t,99)}
         ${t?fld('rAt',l.totOf(A),'#fff','',false,400)+fld('rDt',l.totOf(B),'#fff','',false,400):''}</div>
         <div id="rErr" class="warn hide"></div>
-        <div class="row" style="margin-top:14px"><button class="btn go">${esc(l.check)}</button>${g?'':subs+pen}</div></form>`;
+        <div class="row" style="margin-top:14px"><button class="btn go">${esc(l.check)}</button>${pen}</div></form>`;
     }
-    const foot=`<div class="row" style="margin-top:14px">${M.log.length||stat?`<button class="btn sm" data-act="undo">${esc(l.undo)}</button>`:''}${M.log.length?`<button class="btn sm" data-act="endNow">${esc(l.endNow)}</button>`:`<button class="btn sm" data-act="quit">${esc(l.quit)}</button>`}</div>`;
+    const foot=`<div class="row" style="margin-top:14px">${subs}${M.log.length||stat?`<button class="btn sm" data-act="undo">${esc(l.undo)}</button>`:''}${M.log.length?`<button class="btn sm" data-act="endNow">${esc(l.endNow)}</button>`:`<button class="btn sm" data-act="quit">${esc(l.quit)}</button>`}</div>`;
     box(head+list+body+foot);
-    if(act===4)$(M.tie?'rAt':'rA')?.focus();return}
+    if(stat)$(t?'rAt':'rA')?.focus();return}
+  if(M.phase==='ht'){
+    box(`<h2 style="font-size:clamp(26px,5vw,40px);margin-bottom:12px">${esc(l.halftime)}</h2><ol class="steps">${l.oHtSteps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    <p style="font-weight:800;margin:0 0 12px">${esc(l.oHt(A))}</p>
+    <div class="row">${[0,1].map(p=>`<button class="btn sm" data-act="sub" data-p="${p}" ${M.subs[p]>0?'':'disabled'}>${esc(l.useSub(pname(p),M.subs[p]))}</button>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><button class="btn go" data-act="oHalf">${esc(l.secondHalf)}</button><button class="btn sm" data-act="undo">${esc(l.undo)}</button></div>`);return}
   if(M.phase==='penq'){
     box(`<div class="res goal" style="margin-top:0">${esc(l.penT)}</div><ol class="steps">${l.penSteps(B,A).map((x,i)=>`<li class="${i===2?'on':''}">${esc(x)}</li>`).join('')}</ol>
     <div class="row"><button class="btn go" data-act="penRes" data-v="1">${esc(l.goalB)}</button><button class="btn" data-act="penRes" data-v="0">${esc(l.saveB)}</button><button class="btn sm" data-act="undo">${esc(l.undo)}</button></div>`);return}
@@ -332,9 +336,10 @@ function renderPlay(){
   if(M.phase==='end'){
     let w=M.score[0]===M.score[1]?-1:(M.score[0]>M.score[1]?0:1),pens='';
     if(w<0&&M.so){const a=M.so.k[0].filter(Boolean).length,b=M.so.k[1].filter(Boolean).length;w=a>b?0:1;pens=`${a}-${b} ${l.pens}`}
-    const lines=M.log.map((x,i)=>x.pen?`<li>${i+1}. ${esc(l.penT)} ${esc(pname(x.by))}: <b>${esc(x.win>=0?l.goal:l.saved)}</b></li>`:`<li>${i+1}. ${esc(pname(x.by))} ${esc(sn[x.stat])} ${x.vs} vs ${esc(pname(1-x.by))} ${esc(sn[MATCH[x.stat]])} ${x.vo}${x.tie?` (Total ${x.ts}-${x.to})`:''}: <b>${esc(x.win>=0?l.goal+' '+pname(x.win):l.noGoal)}</b></li>`).join('');
+    const when=(x,i)=>x.m!=null?`${x.m}'`:`${i+1}.`;
+    const lines=M.log.map((x,i)=>x.pen?`<li>${when(x,i)} <b>${esc(l.penT)} ${esc(pname(x.by))}: ${esc(x.win>=0?l.goal:l.saved)}</b></li>`:x.win<0?'':`<li>${when(x,i)} <b>${esc(l.goal)} ${esc(pname(x.win))}</b> <span class="mut">(${esc(sn[x.stat])} ${x.vs} vs ${esc(sn[MATCH[x.stat]])} ${x.vo}${x.tie?`, Total ${x.ts}-${x.to}`:''})</span></li>`).join('');
     v.innerHTML=sb()+`<div class="res goal">${esc(w<0?l.draw:(M.so?l.winsPens(pname(w)):l.wins(pname(w))))}</div>${pens?`<p class="center mut" style="margin:0">${esc(pens)}</p>`:''}
-    <div class="center" style="margin-top:14px"><div class="row">${w<0?`<button class="btn go" data-act="so">${esc(l.shootout)}</button>`:''}<button class="btn ${w<0?'':'go'}" data-act="again">${esc(l.again)}</button><button class="btn" data-act="quit">${esc(l.quit)}</button></div></div><ol class="log">${lines}</ol>`}
+    <div class="center" style="margin-top:14px"><div class="row">${w<0?`<button class="btn go" data-act="so">${esc(l.shootout)}</button>`:''}<button class="btn ${w<0?'':'go'}" data-act="again">${esc(l.again)}</button><button class="btn" data-act="quit">${esc(l.quit)}</button></div></div>${lines?`<h3 class="center" style="font-size:18px;margin-top:18px">${esc(l.timeline)}</h3><ol class="log">${lines}</ol>`:''}`}
 }
 
 function newMatch(){if(S.gmode==='flow'){const k=Math.random()<.5?0:1;M={mode:'flow',per:S.per||10,score:[0,0],half:1,d:0,attacker:k,kick0:k,zone:'mid',phase:'toss',subs:[3,3],foul:[false,false],tie:false,vals:null,ev:[],hist:[],last:'',shot:null,x:SX(),play:null,resp:null,yel:[0,0],red:[0,0],st:null};return}M={size:S.size,champ:!!S.champ,score:[0,0],round:0,attacker:Math.random()<.5?0:1,phase:'toss',subs:[3,3],foul:[false,false],step:0,stat:null,tie:false,log:[]}}
@@ -363,7 +368,7 @@ document.addEventListener('submit',e=>{
   if(tie){ts=n('rAt');to=n('rDt');if(!ok(ts,400)||!ok(to,400))return err()}
   const win=vs>vo?s:vo>vs?o:ts>to?s:to>ts?o:-1;
   if(win>=0)M.score[win]++;cele(win>=0);
-  M.log.push({by:s,stat:M.stat,vs,vo,tie,ts,to,win,pen:false,next:win>=0?win:s});
+  M.log.push({by:s,stat:M.stat,vs,vo,tie,ts,to,win,pen:false,next:win>=0?win:s,m:M.size?oMin(M.round):null});
   M.tie=false;M.vals=null;M.phase='reveal';render();scrollTo(0,0);
 });
 
@@ -495,14 +500,16 @@ function act(a,b){
     case 'stat':M.stat=b.dataset.v;M.step=2;break;
     case 'sub':{const p=+b.dataset.p;if(M.subs[p]>0)M.subs[p]--;break}
     case 'pen':M.foul[o]=true;M.phase='penq';break;
-    case 'penRes':{const goal=b.dataset.v==='1';if(goal)M.score[s]++;cele(goal);M.log.push({by:s,stat:M.stat,pen:true,win:goal?s:-1,next:goal?s:o});M.phase='reveal';break}
-    case 'next':{const x=M.log[M.log.length-1];M.round++;if(M.size&&M.round>=M.size){M.phase='end';break}M.attacker=x.next;M.phase='real';M.step=0;M.stat=null;M.tie=false;scrollTo(0,0);break}
+    case 'penRes':{const goal=b.dataset.v==='1';if(goal)M.score[s]++;cele(goal);M.log.push({by:s,stat:M.stat,pen:true,win:goal?s:-1,next:goal?s:o,m:M.size?oMin(M.round):null});M.phase='reveal';break}
+    case 'next':{const x=M.log[M.log.length-1];M.round++;if(M.size&&M.round>=M.size){M.phase='end';break}M.attacker=x.next;if(M.size&&M.round===oH1()&&!M.htDone){M.htDone=true;M.phase='ht';M.stat=null;M.tie=false;scrollTo(0,0);break}M.phase='real';M.step=0;M.stat=null;M.tie=false;scrollTo(0,0);break}
+    case 'oHalf':M.phase='real';M.stat=null;M.tie=false;break;
     case 'endNow':M.phase='end';break;
     case 'undo':
       if(M.phase==='real'&&M.tie){M.tie=false;M.vals=null;break}
       if(M.phase==='penq'){M.foul[o]=false;M.phase='real';M.step=2;break}
+      if(M.phase==='ht'){M.round--;M.htDone=false;M.attacker=M.log[M.log.length-1].by;M.phase='reveal';break}
       if(M.phase==='real'&&M.stat){M.stat=null;M.step=1;break}
-      {const x=M.log.pop();if(!x)break;if(x.win>=0)M.score[x.win]--;if(M.phase==='real')M.round--;M.attacker=x.by;if(x.pen)M.foul[1-x.by]=false;M.stat=x.stat;M.phase='real';M.step=x.pen?2:4;M.tie=false;break}
+      {const x=M.log.pop();if(!x)break;if(x.win>=0)M.score[x.win]--;if(M.phase==='real')M.round--;if(M.size&&M.round<oH1())M.htDone=false;M.attacker=x.by;if(x.pen)M.foul[1-x.by]=false;M.stat=x.stat;M.phase='real';M.step=x.pen?2:4;M.tie=false;break}
     case 'so':M.so={k:[[],[]],t:Math.random()<.5?0:1};M.phase='so';break;
     case 'soKick':{const y=b.dataset.v==='1';M.so.k[M.so.t].push(y);cele(y);M.so.t=1-M.so.t;if(soOver())M.phase='end';break}
     case 'soUndo':M.so.t=1-M.so.t;M.so.k[M.so.t].pop();break;

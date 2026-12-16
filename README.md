@@ -65,6 +65,14 @@ Choose **Game mode → Real match** on the start screen. Fewer, more realistic g
   Lay the shooter's strike icon over the goalkeeper's save icon: ball outside the save area = goal.
 - **End:** after 11 rounds, most goals wins. Draw → penalty shootout (5 takers each, then sudden death).
 
+### How Official mode plays in the app
+
+- Each round: the starting player taps Attack, Defense or Control, then you type the two numbers. About 3 taps.
+- Subs are small buttons always on screen (3 each); the goalkeeper-foul (penalty) button sits next to the numbers.
+- Match clock: with 11 rounds the scoreboard shows 8', 15', 23'... 45' (halftime) ... 90'.
+- Halftime after round 6: a short break screen, a good moment for subs.
+- At the end, a timeline lists every goal with its minute.
+
 Not used: Club crest / Stadium cards (+5), because the FIFA 2026 set doesn't have them.
 
 House decisions (not in the rule sheet): after a penalty, a goal means the shooter starts next;
