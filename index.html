@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Card Clash Football</title>
-<meta name="claude:search" content="A referee and scoreboard app for playing football trading card battles with real cards on the table, for two players such as a parent and child. It guides each round step by step, decides goals from the Attack, Defense, Control and Total numbers you type, and handles goalkeeper penalties and a penalty shootout. Looks like a floodlit night pitch with a stadium scoreboard. Works in English and Spanish.">
+<meta name="claude:search" content="A referee and scoreboard app for playing football trading card battles with real cards on the table, with an official mode and a possession-based real match mode, for two players such as a parent and child. It guides each round step by step, decides goals from the Attack, Defense, Control and Total numbers you type, and handles goalkeeper penalties and a penalty shootout. Looks like a floodlit night pitch with a stadium scoreboard. Works in English and Spanish.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -111,6 +111,11 @@ input{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;bo
 .kicks{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .kicks i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18)}
 .kicks i.y{background:#5be08a}.kicks i.n{background:var(--red)}
+.pw{max-width:700px;margin:0 auto 12px}
+.pitch{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.pball{animation:bob 1.2s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
+.ends{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:14px;color:var(--mut);margin-top:6px}
 .cel{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(4,28,15,.72);pointer-events:none;animation:celf 2.1s forwards}
 @keyframes celf{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}
 .cel svg{width:min(92vw,560px);height:auto;overflow:visible}
@@ -157,10 +162,24 @@ goal:'GOAL!',saved:'SAVED!',noGoal:'No goal!',rAfter:n=>`Put both cards beside t
 penT:'PENALTY!',penSteps:(o,s)=>[`${o}: put your goalkeeper card on the table.`,`${s}: lay your card on top so its strike icon sits over the goalkeeper's save icon.`,'Is the ball outside the save area? Goal! Inside? Saved!'],goalB:'Goal!',saveB:'Saved!',
 round:(a,b)=>`Round ${a} of ${b}`,roundN:n=>`Round ${n}`,final:'Final whistle',next:'Next round',endNow:'End match',undo:'Undo',quit:'Leave match',again:'Play again',
 wins:n=>`${n} wins!`,draw:"It's a draw!",shootout:'Penalty shootout',soSteps:['Each player picks a goalkeeper and 5 penalty takers.','Shuffle your takers and keep them face down.','Take turns: flip your top taker onto the other goalkeeper. Ball outside the save area is a goal.','Still level after 5 each? Sudden death: first to miss loses.'],soShoots:n=>`${n} shoots`,miss:'Missed',winsPens:n=>`${n} wins on penalties!`,pens:'pens',
+modeT:'Game mode',mOff:'Official rules',mFlow:'Real match (test)',mOffHint:'Every round ends in a goal for someone. Fast and high-scoring.',mFlowHint:'The ball moves through midfield and attack. Fewer, more realistic goals.',perHalf:'Duels per half',ph10:'10 (all outfield players)',ph6:'6 (quick)',
+fPrep:['Each player chooses 14 cards: 11 starters and 3 subs, with 1 goalkeeper.','Your goalkeeper stays in goal all match. Lay the other 10 face down in your formation: defenders at the back, midfielders in the middle, forwards up front.','Each duel, both of you play one card. Used cards go aside until halftime, when everyone comes back.','Tap Kick off!'],
+fStarts:n=>`${n} kicks off!`,zMid:'Midfield',zAtt:'Attacking third',
+fMid:(p,o)=>[`Midfield battle! ${p} has the ball.`,`${p} and ${o}: each pick a card in secret. Both use Control. Midfielders are usually best.`,'Flip both cards!','Type both Control numbers.'],
+fAtt:(p,o)=>[`${p} is in the attacking third!`,`${p}: pick a card and use its Attack. Forwards are best, but anyone can try.`,`${o}: pick a card and use its Defense.`,'Flip both cards!','Type the numbers.'],
+gFirst:(k,p,o)=>k==='pen'?`${p}: pick any card to take the penalty. ${o}: your goalkeeper gets ready.`:k==='long'?`${p}: pick a card for a long shot (its Attack counts 10 less). ${o}: your goalkeeper gets ready.`:`${p}: the card that won the duel takes the shot. ${o}: your goalkeeper gets ready.`,
+gCount:'Count to 3 and both show fingers at the same time: 1 = left, 2 = middle, 3 = right.',gAsk:'Did the goalkeeper pick the same side?',guessYes:'Same side: SAVED!',guessNo:'Wrong side',
+shotNums:(p,o)=>`The keeper went the wrong way! Can ${p}'s Attack beat ${o}'s goalkeeper Defense?`,shooterAtt:n=>`${n}: shooter's Attack`,keeperDef:n=>`${n}: goalkeeper's Defense`,longNote:'Long shot: 10 is taken off the Attack.',tieSave:'Equal numbers: the goalkeeper saves it.',
+longShot:'Long shot!',foulBox:n=>`${n} fouls in the box: penalty!`,shotT:'CHANCE!',longT:'LONG SHOT!',
+shotSteps:(p,o)=>[`${p}: the card that won the duel takes the shot.`,`Lay it on ${o}'s goalkeeper, strike icon over the save icon.`,'Ball outside the save area? GOAL! Inside? Saved!'],
+lsSteps:(p,o)=>[`${p}: pick a card for a long shot and lay it on ${o}'s goalkeeper.`,'A long shot only counts if the ball lands clearly outside the save area. Touching the edge is a save.'],
+evAdv:n=>`${n} wins midfield and moves forward.`,evSteal:n=>`${n} steals the ball!`,evChance:n=>`${n} gets past the defender! Chance on goal!`,evClear:n=>`${n} clears it. Counterattack!`,evCorner:'Tie! Corner kick: the attack goes on.',evKeep:n=>`Tie! ${n} keeps the ball.`,evGoal:(n,m)=>`${m}' GOAL! ${n}`,evSave:(n,m)=>`${m}' ${n}'s goalkeeper saves it!`,
+h1:'1st half',h2:'2nd half',halftime:'Halftime',htSteps:['Everyone comes back: pick up all your used cards.','Make subs now if you want (3 per player).','You can change your formation too.'],secondHalf:'Second half',kickoffN:n=>`${n} kicks off the second half.`,goalOf:n=>`${n}'s goal`,
+tlGoal:(n,k)=>`GOAL! ${n}`+(k==='long'?' (long shot)':k==='pen'?' (penalty)':''),tlSave:(k,n)=>`${k}'s goalkeeper saves ${n}'s shot`,shotsLine:(a,x,b,y)=>`Shots: ${a} ${x} · ${b} ${y}`,
 legal:'A home game for your own collector cards. Not made by or connected to Panini or FIFA.',
 rulesH:[['Before the match',['Each player uses 14 cards: 11 starters and 3 subs.','Exactly 1 goalkeeper, and no more than 5 players in defense, midfield or attack.','Pick a formation (4-4-2, 4-3-3, 3-5-2...) and lay the cards face down: goalkeeper and defenders at the bottom, forwards at the top.','A coin toss decides who starts.']],
 ['A round',['Subs can come in at the start of a round.','The starting player picks a card in secret and chooses Attack, Defense or Control.','The other player then picks any card, from any position, and uses the matching number: Attack meets Defense, Control meets Control.','Flip both cards. The higher number scores a goal and starts the next round.','A tie goes to the Total at the bottom of the card. If that is equal too, nobody scores and the same player starts again.','Used cards go beside the board.']],
-['Penalties and the end',['Once per match, the second player can make their goalkeeper commit a foul before flipping: penalty!','Lay the shooter card on the goalkeeper card. Ball outside the save area is a goal.','After 11 rounds, most goals wins. Level? Penalty shootout: 5 takers each, then sudden death.','Friendly: cards go back to their owner. Championship: the round winner keeps the loser\'s card.']]]},
+['Penalties and the end',['Once per match, the second player can make their goalkeeper commit a foul before flipping: penalty!','Lay the shooter card on the goalkeeper card. Ball outside the save area is a goal.','After 11 rounds, most goals wins. Level? Penalty shootout: 5 takers each, then sudden death.','Friendly: cards go back to their owner. Championship: the round winner keeps the loser\'s card.']],['Real match mode (test)',['Your goalkeeper stays in goal all match. The other 10 cards play the duels, each card once per half.','The ball starts in midfield: Control vs Control. Win it to move into the attacking third; lose it and the other player has the ball.','In the attacking third: Attack vs Defense. Any card can attack, forwards are just better at it. Win and you get a chance on goal; lose and they counterattack.','A chance: count to 3 and both show fingers (1 left, 2 middle, 3 right). If the keeper picks the same side, it is saved. If not, the shooter\'s Attack faces the goalkeeper\'s Defense: higher Attack is a goal. After a goal or a save, the other player has the ball.','Ties go to the Total. Still tied: in midfield you keep the ball, in attack it is a corner and the attack goes on.','Extras: a risky long shot from midfield (Attack counts 10 less), and one foul in the box per player (penalty).','Halftime after 10 duels: everyone comes back and subs are allowed. Full time after 20.']]]},
 es:{title:'Duelo de Cartas',tagline:'El árbitro para tus figuritas de fútbol',play:'Jugar',rules:'Cómo se juega',names:'Nombres',p1:'Papá',p2:'Hijo',vs:'VS',
 rounds:'Rondas',official:'11 (oficial)',free:'Sin límite',matchType:'Tipo de partido',friendly:'Amistoso',champ:'Campeonato',fHint:'Amistoso: cada carta vuelve a su dueño. Campeonato: el que gana la ronda se queda con la carta del otro.',
 start:'Empezar el partido',toss:'Sorteo',starts:n=>`¡Empieza ${n}!`,kickoff:'¡A jugar!',
@@ -176,10 +195,24 @@ goal:'¡GOOOL!',saved:'¡ATAJADA!',noGoal:'¡Nadie convierte!',rAfter:n=>`Dejen 
 penT:'¡PENAL!',penSteps:(o,s)=>[`${o}: poné tu carta de arquero en la mesa.`,`${s}: poné tu carta encima, con el ícono de remate sobre el ícono de atajada del arquero.`,'¿La pelota quedó fuera de la zona de atajada? ¡Gol! ¿Adentro? ¡Atajada!'],goalB:'¡Gol!',saveB:'¡Atajada!',
 round:(a,b)=>`Ronda ${a} de ${b}`,roundN:n=>`Ronda ${n}`,final:'Final del partido',next:'Siguiente ronda',endNow:'Terminar partido',undo:'Deshacer',quit:'Salir del partido',again:'Jugar otra vez',
 wins:n=>`¡Ganó ${n}!`,draw:'¡Empate!',shootout:'Definición por penales',soSteps:['Cada jugador elige un arquero y 5 pateadores.','Mezclá tus pateadores y dejalos boca abajo.','Por turnos: da vuelta tu pateador de arriba sobre el arquero rival. Pelota fuera de la zona de atajada es gol.','¿Siguen empatados después de 5? Muerte súbita: el primero que erra pierde.'],soShoots:n=>`Patea ${n}`,miss:'Erró',winsPens:n=>`¡${n} gana por penales!`,pens:'pen.',
+modeT:'Modo de juego',mOff:'Reglas oficiales',mFlow:'Partido real (prueba)',mOffHint:'Cada ronda termina en gol de alguien. Rápido y con muchos goles.',mFlowHint:'La pelota pasa por el medio y el ataque. Menos goles y más reales.',perHalf:'Duelos por tiempo',ph10:'10 (todos los de campo)',ph6:'6 (rápido)',
+fPrep:['Cada jugador elige 14 cartas: 11 titulares y 3 suplentes, con 1 arquero.','Tu arquero queda en el arco todo el partido. Poné las otras 10 boca abajo en tu formación: defensores atrás, mediocampistas en el medio, delanteros adelante.','En cada duelo, cada uno juega una carta. Las usadas quedan al costado hasta el entretiempo, cuando vuelven todas.','Tocá ¡A jugar!'],
+fStarts:n=>`¡Saca ${n}!`,zMid:'Mitad de cancha',zAtt:'Último tercio',
+fMid:(p,o)=>[`¡Pelea en el medio! La tiene ${p}.`,`${p} y ${o}: cada uno elige una carta en secreto. Los dos usan Control. Los mediocampistas suelen ser los mejores.`,'¡Den vuelta las cartas!','Escribí los dos números de Control.'],
+fAtt:(p,o)=>[`¡${p} llega al último tercio!`,`${p}: elegí una carta y usá su Ataque. Los delanteros son los mejores, pero cualquiera puede probar.`,`${o}: elegí una carta y usá su Defensa.`,'¡Den vuelta las cartas!','Escribí los números.'],
+gFirst:(k,p,o)=>k==='pen'?`${p}: elegí cualquier carta para patear el penal. ${o}: tu arquero se prepara.`:k==='long'?`${p}: elegí una carta para patear de lejos (su Ataque vale 10 menos). ${o}: tu arquero se prepara.`:`${p}: patea la carta que ganó el duelo. ${o}: tu arquero se prepara.`,
+gCount:'Cuenten hasta 3 y muestren dedos al mismo tiempo: 1 = izquierda, 2 = medio, 3 = derecha.',gAsk:'¿El arquero eligió el mismo lado?',guessYes:'Mismo lado: ¡ATAJADA!',guessNo:'Lado equivocado',
+shotNums:(p,o)=>`¡El arquero se tiró para el otro lado! ¿El Ataque de ${p} le gana a la Defensa del arquero de ${o}?`,shooterAtt:n=>`${n}: Ataque del que patea`,keeperDef:n=>`${n}: Defensa del arquero`,longNote:'De lejos: se le restan 10 al Ataque.',tieSave:'Números iguales: ataja el arquero.',
+longShot:'¡Remate de lejos!',foulBox:n=>`Falta de ${n} en el área: ¡penal!`,shotT:'¡OCASIÓN!',longT:'¡DE LEJOS!',
+shotSteps:(p,o)=>[`${p}: patea la carta que ganó el duelo.`,`Ponela sobre el arquero de ${o}, con el ícono de remate sobre el de atajada.`,'¿La pelota quedó fuera de la zona de atajada? ¡GOL! ¿Adentro? ¡Atajada!'],
+lsSteps:(p,o)=>[`${p}: elegí una carta para patear de lejos y ponela sobre el arquero de ${o}.`,'De lejos solo es gol si la pelota queda claramente fuera de la zona de atajada. Si toca el borde, es atajada.'],
+evAdv:n=>`${n} gana el medio y avanza.`,evSteal:n=>`¡${n} recupera la pelota!`,evChance:n=>`¡${n} pasa al defensor! ¡Ocasión de gol!`,evClear:n=>`${n} despeja. ¡Contraataque!`,evCorner:'¡Empate! Córner: el ataque sigue.',evKeep:n=>`¡Empate! ${n} mantiene la pelota.`,evGoal:(n,m)=>`${m}' ¡GOL de ${n}!`,evSave:(n,m)=>`${m}' ¡Atajó el arquero de ${n}!`,
+h1:'1er tiempo',h2:'2do tiempo',halftime:'Entretiempo',htSteps:['Vuelven todos: levantá tus cartas usadas.','Si querés, hacé cambios ahora (3 por jugador).','También podés cambiar la formación.'],secondHalf:'Segundo tiempo',kickoffN:n=>`Saca ${n} en el segundo tiempo.`,goalOf:n=>`Arco de ${n}`,
+tlGoal:(n,k)=>`¡GOL de ${n}!`+(k==='long'?' (de lejos)':k==='pen'?' (de penal)':''),tlSave:(k,n)=>`El arquero de ${k} le ataja a ${n}`,shotsLine:(a,x,b,y)=>`Remates: ${a} ${x} · ${b} ${y}`,
 legal:'Un juego casero para tus propias figuritas. No es de Panini ni de la FIFA.',
 rulesH:[['Antes del partido',['Cada jugador usa 14 cartas: 11 titulares y 3 suplentes.','Exactamente 1 arquero, y no más de 5 jugadores en defensa, medio o ataque.','Elegí una formación (4-4-2, 4-3-3, 3-5-2...) y poné las cartas boca abajo: arquero y defensores abajo, delanteros arriba.','Un sorteo decide quién empieza.']],
 ['Una ronda',['Los suplentes pueden entrar al empezar una ronda.','El que empieza elige una carta en secreto y decide si usa Ataque, Defensa o Control.','El otro elige cualquier carta, de cualquier posición, y usa el número que corresponde: Ataque contra Defensa, Control contra Control.','Den vuelta las cartas. El número más alto hace gol y empieza la ronda siguiente.','Si empatan, se compara el Total de abajo de la carta. Si también empatan, nadie convierte y vuelve a empezar el mismo.','Las cartas usadas van al costado del tablero.']],
-['Penales y final',['Una vez por partido, el segundo jugador puede hacer que su arquero cometa falta antes de dar vuelta la carta: ¡penal!','Se pone la carta del pateador sobre la del arquero. Pelota fuera de la zona de atajada es gol.','Después de 11 rondas gana el que hizo más goles. ¿Empate? Penales: 5 pateadores cada uno y después muerte súbita.','Amistoso: las cartas vuelven a su dueño. Campeonato: el que gana la ronda se queda con la carta del otro.']]]}
+['Penales y final',['Una vez por partido, el segundo jugador puede hacer que su arquero cometa falta antes de dar vuelta la carta: ¡penal!','Se pone la carta del pateador sobre la del arquero. Pelota fuera de la zona de atajada es gol.','Después de 11 rondas gana el que hizo más goles. ¿Empate? Penales: 5 pateadores cada uno y después muerte súbita.','Amistoso: las cartas vuelven a su dueño. Campeonato: el que gana la ronda se queda con la carta del otro.']],['Modo partido real (prueba)',['Tu arquero queda en el arco todo el partido. Las otras 10 cartas juegan los duelos, cada una una vez por tiempo.','La pelota arranca en el medio: Control contra Control. Si ganás, pasás al último tercio; si perdés, la pelota es del otro.','En el último tercio: Ataque contra Defensa. Cualquier carta puede atacar, los delanteros lo hacen mejor. Si ganás, tenés una ocasión de gol; si perdés, te contraatacan.','Una ocasión: cuenten hasta 3 y muestren dedos (1 izquierda, 2 medio, 3 derecha). Si el arquero elige el mismo lado, ataja. Si no, el Ataque del que patea contra la Defensa del arquero: si el Ataque es mayor, es gol. Después de un gol o una atajada, la pelota es del otro.','Los empates se definen por el Total. Si siguen empatados: en el medio mantenés la pelota, en ataque es córner y el ataque sigue.','Extras: un remate de lejos arriesgado desde el medio (el Ataque vale 10 menos), y una falta en el área por jugador (penal).','Entretiempo después de 10 duelos: vuelven todas las cartas y se pueden hacer cambios. Final después de 20.']]]}
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -197,8 +230,11 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));localStorage.setIt
 const pname=p=>S.names[p]||'?';
 const ballIcon='<svg><use href="#ball"/></svg>';
 
-function sb(){const l=L();return `<div class="sb"><div class="n">${M.attacker===0&&M.phase!=='end'?ballIcon:''}<span>${esc(pname(0))}</span></div>
-<div class="sc">${M.score[0]} - ${M.score[1]}<small>${esc(M.phase==='end'?l.final:M.size?l.round(Math.min(M.round+1,M.size),M.size):l.roundN(M.round+1))}</small></div>
+const minute=()=>(M.half-1)*45+Math.min(45,Math.round(M.d*45/M.per));
+function sb(){const l=L();
+const lab=M.phase==='end'?l.final:M.mode==='flow'?(M.phase==='ht'?l.halftime:`${minute()}' · ${M.half===1?l.h1:l.h2}`):(M.size?l.round(Math.min(M.round+1,M.size),M.size):l.roundN(M.round+1));
+return `<div class="sb"><div class="n">${M.attacker===0&&M.phase!=='end'?ballIcon:''}<span>${esc(pname(0))}</span></div>
+<div class="sc">${M.score[0]} - ${M.score[1]}<small>${esc(lab)}</small></div>
 <div class="n"><span>${esc(pname(1))}</span>${M.attacker===1&&M.phase!=='end'?ballIcon:''}</div></div>`}
 const goalArt=`<svg viewBox="0 0 400 230" aria-hidden="true"><rect x="-200" y="200" width="800" height="40" fill="#1d8a47"/><path d="M-200 200H600" stroke="#fff" stroke-width="3"/><rect x="60" y="40" width="280" height="160" fill="url(#netp)"/><path d="M60 202V40H340V202" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><use href="#ball" x="175" y="150" width="50" height="50"/></svg>`;
 
@@ -206,13 +242,17 @@ function renderPlay(){
   const l=L(),v=$('vPlay'),sn=SN(),g=S.guide!==false;
   const box=x=>{v.innerHTML=sb()+`<div class="panel card1">${x}</div>`};
   if(!M){
+    const fl=S.gmode==='flow';
     v.innerHTML=`<div class="hero"><div class="who">${esc(pname(0))}</div>${goalArt}<div class="who">${esc(pname(1))}</div></div>
     <div class="setup">
       <div class="panel"><h3>${esc(l.names)}</h3><div class="two"><input id="n0" aria-label="1" maxlength="14" value="${esc(S.names[0])}"><input id="n1" aria-label="2" maxlength="14" value="${esc(S.names[1])}"></div>
-        <h3 style="margin-top:16px">${esc(l.rounds)}</h3><div class="opt">${[11,7,0].map(n=>`<button class="btn" data-act="size" data-v="${n}" aria-pressed="${S.size===n}">${esc(n===11?l.official:(n||l.free))}</button>`).join('')}</div></div>
-      <div class="panel"><h3>${esc(l.matchType)}</h3><div class="opt"><button class="btn" data-act="champ" data-v="0" aria-pressed="${!S.champ}">${esc(l.friendly)}</button><button class="btn" data-act="champ" data-v="1" aria-pressed="${!!S.champ}">${esc(l.champ)}</button></div><p class="note">${esc(l.fHint)}</p>
+        <h3 style="margin-top:16px">${esc(l.modeT)}</h3><div class="opt"><button class="btn" data-act="gmode" data-v="off" aria-pressed="${!fl}">${esc(l.mOff)}</button><button class="btn" data-act="gmode" data-v="flow" aria-pressed="${fl}">${esc(l.mFlow)}</button></div><p class="note">${esc(fl?l.mFlowHint:l.mOffHint)}</p></div>
+      <div class="panel">${fl?`<h3>${esc(l.perHalf)}</h3><div class="opt">${[10,6].map(n=>`<button class="btn" data-act="per" data-v="${n}" aria-pressed="${(S.per||10)===n}">${esc(n===10?l.ph10:l.ph6)}</button>`).join('')}</div>`:
+        `<h3>${esc(l.rounds)}</h3><div class="opt">${[11,7,0].map(n=>`<button class="btn" data-act="size" data-v="${n}" aria-pressed="${S.size===n}">${esc(n===11?l.official:(n||l.free))}</button>`).join('')}</div>
+        <h3 style="margin-top:16px">${esc(l.matchType)}</h3><div class="opt"><button class="btn" data-act="champ" data-v="0" aria-pressed="${!S.champ}">${esc(l.friendly)}</button><button class="btn" data-act="champ" data-v="1" aria-pressed="${!!S.champ}">${esc(l.champ)}</button></div><p class="note">${esc(l.fHint)}</p>`}
         <div class="row" style="margin-top:16px"><button class="btn go" data-act="start">${esc(l.start)}</button></div></div>
     </div>`;return}
+  if(M.mode==='flow'&&M.phase!=='so'){renderFlow(v,l);return}
   const s=M.attacker,o=1-s,A=pname(s),B=pname(o);
   const head=`<div class="head"><h3>${esc(l.gHow)}</h3><button class="btn sm" data-act="guide">${esc(g?l.gHide:l.gShow)}</button></div>`;
   if(M.phase==='toss'){
@@ -270,7 +310,7 @@ function renderPlay(){
     <div class="center" style="margin-top:14px"><div class="row">${w<0?`<button class="btn go" data-act="so">${esc(l.shootout)}</button>`:''}<button class="btn ${w<0?'':'go'}" data-act="again">${esc(l.again)}</button><button class="btn" data-act="quit">${esc(l.quit)}</button></div></div><ol class="log">${lines}</ol>`}
 }
 
-function newMatch(){M={size:S.size,champ:!!S.champ,score:[0,0],round:0,attacker:Math.random()<.5?0:1,phase:'toss',subs:[3,3],foul:[false,false],step:0,stat:null,tie:false,log:[]}}
+function newMatch(){if(S.gmode==='flow'){const k=Math.random()<.5?0:1;M={mode:'flow',per:S.per||10,score:[0,0],half:1,d:0,attacker:k,kick0:k,zone:'mid',phase:'toss',subs:[3,3],foul:[false,false],tie:false,vals:null,ev:[],hist:[],last:'',shot:null};return}M={size:S.size,champ:!!S.champ,score:[0,0],round:0,attacker:Math.random()<.5?0:1,phase:'toss',subs:[3,3],foul:[false,false],step:0,stat:null,tie:false,log:[]}}
 function soOver(){const k=M.so.k,a=k[0].filter(Boolean).length,b=k[1].filter(Boolean).length,na=k[0].length,nb=k[1].length;
   if(na<=5&&nb<=5&&(a+(5-na)<b||b+(5-nb)<a))return true;return na===nb&&na>=5&&a!==b}
 function cele(goal){
@@ -300,9 +340,102 @@ document.addEventListener('submit',e=>{
   M.tie=false;M.vals=null;M.phase='reveal';render();scrollTo(0,0);
 });
 
+function pitch(){const l=L(),p=M.attacker,shot=M.phase==='shot';
+  const x=shot?(p===0?548:52):M.zone==='att'?(p===0?470:130):300;
+  const zx=M.phase==='ht'||M.phase==='end'?-999:(M.zone==='mid'&&!shot?200:(p===0?400:0));
+  return `<div class="pw"><svg class="pitch" viewBox="0 0 600 170" aria-hidden="true"><rect width="600" height="170" rx="12" fill="#1d8a47"/>${[0,1,2,3,4,5].map(i=>`<rect x="${i*100}" width="50" height="170" fill="rgba(255,255,255,.05)"/>`).join('')}<rect x="${zx}" width="200" height="170" fill="rgba(255,201,60,.22)"/><g fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2.5"><rect x="12" y="10" width="576" height="150"/><path d="M300 10V160"/><circle cx="300" cy="85" r="28"/><rect x="12" y="45" width="66" height="80"/><rect x="522" y="45" width="66" height="80"/></g><rect x="3" y="66" width="9" height="38" fill="#fff"/><rect x="588" y="66" width="9" height="38" fill="#fff"/><use class="pball" href="#ball" x="${x-15}" y="70" width="30" height="30"/></svg><div class="ends"><span>${esc(l.goalOf(pname(0)))}</span><span>${esc(l.goalOf(pname(1)))}</span></div></div>`}
+function renderFlow(v,l){
+  const g=S.guide!==false,s=M.attacker,o=1-s,A=pname(s),B=pname(o),sn=SN();
+  const ol=(arr,on)=>`<ol class="steps">${arr.map((x,i)=>`<li class="${i===on?'on':''}">${esc(x)}</li>`).join('')}</ol>`;
+  const undo=M.hist.length?`<button class="btn sm" data-act="undo">${esc(l.undo)}</button>`:'';
+  const last=M.last?`<p class="coach" style="margin:0 auto 12px">${esc(M.last)}</p>`:'';
+  const wrap=x=>{v.innerHTML=sb()+pitch()+last+`<div class="panel card1">${x}</div>`};
+  if(M.phase==='toss'){
+    v.innerHTML=`<div class="panel card1 center"><p class="mut" style="margin:0 0 6px">${esc(l.toss)}</p><h2 style="font-size:clamp(26px,5vw,40px)">${esc(l.fStarts(A))}</h2>
+    <div style="text-align:left;margin-top:16px">${ol(l.fPrep,l.fPrep.length-1)}</div>
+    <div class="row"><button class="btn go" data-act="fKick">${esc(l.kickoff)}</button><button class="btn sm" data-act="quit">${esc(l.quit)}</button></div></div>`;return}
+  if(M.phase==='duel'){
+    const mid=M.zone==='mid',t=M.tie,vv=M.vals||['',''],k1=mid?'ctl':'att',k2=mid?'ctl':'def',steps=mid?l.fMid(A,B):l.fAtt(A,B);
+    const fld=(id,lab,col,val,ro,max)=>`<div><label for="${id}"><span class="dot" style="background:${col}"></span>${esc(lab)}</label><input id="${id}" class="num" type="number" inputmode="numeric" min="0" max="${max}" value="${val}" ${ro?'readonly':''}></div>`;
+    const extra=t?'':mid?`<button type="button" class="btn" data-act="fLong">${esc(l.longShot)}</button>`:(!M.foul[o]?`<button type="button" class="btn" data-act="fFoul">${esc(l.foulBox(B))}</button>`:'');
+    const subs=[0,1].map(p=>`<button class="btn sm" data-act="sub" data-p="${p}" ${M.subs[p]>0?'':'disabled'}>${esc(l.useSub(pname(p),M.subs[p]))}</button>`).join('');
+    wrap(`<div class="head"><h3>${esc(mid?l.zMid:l.zAtt)}</h3><button class="btn sm" data-act="guide">${esc(g?l.gHide:l.gShow)}</button></div>
+      ${g?ol(steps,steps.length-1):`<p style="font-weight:800;margin:0 0 12px">${esc(steps[0])}</p>`}${t?`<p class="warn" style="background:rgba(255,201,60,.15);border-color:var(--gold);margin:0 0 12px">${esc(l.tieTot)}</p>`:''}
+      <form id="flowForm" novalidate><div class="two">${fld('fA',`${A}: ${sn[k1]}`,SCOL[k1],t?vv[0]:'',t,99)}${fld('fB',`${B}: ${sn[k2]}`,SCOL[k2],t?vv[1]:'',t,99)}${t?fld('fAt',l.totOf(A),'#fff','',false,400)+fld('fBt',l.totOf(B),'#fff','',false,400):''}</div>
+      <div id="rErr" class="warn hide"></div>
+      <div class="row" style="margin-top:14px"><button class="btn go">${esc(l.check)}</button>${extra}</div></form>
+      <div class="row" style="margin-top:14px">${subs}${undo}<button class="btn sm" data-act="endNow">${esc(l.endNow)}</button></div>`);
+    $(t?'fAt':'fA')?.focus();return}
+  if(M.phase==='shot'){
+    const k=M.shot,title=k==='pen'?l.penT:k==='long'?l.longT:l.shotT;
+    if(!M.sNums){
+      wrap(`<div class="res goal" style="margin-top:0">${esc(title)}</div>${ol([l.gFirst(k,A,B),l.gCount,l.gAsk],2)}
+      <div class="row"><button class="btn go" data-act="fGuess" data-v="1" style="background:var(--blue);border-color:var(--blue)">${esc(l.guessYes)}</button><button class="btn go" data-act="fGuess" data-v="0">${esc(l.guessNo)}</button>${undo}</div>`);return}
+    const fld=(id,lab,col,max)=>`<div><label for="${id}"><span class="dot" style="background:${col}"></span>${esc(lab)}</label><input id="${id}" class="num" type="number" inputmode="numeric" min="0" max="${max}"></div>`;
+    wrap(`<div class="res goal" style="margin-top:0">${esc(title)}</div><p style="font-weight:800;font-size:clamp(17px,2.6vw,20px);margin:0 0 12px">${esc(l.shotNums(A,B))}</p>${k==='long'?`<p class="mut" style="margin:0 0 12px">${esc(l.longNote)}</p>`:''}
+    <form id="shotForm" novalidate><div class="two">${fld('sA',l.shooterAtt(A),SCOL.att,99)}${fld('sK',l.keeperDef(B),SCOL.def,99)}</div><p class="note">${esc(l.tieSave)}</p><div id="rErr" class="warn hide"></div>
+    <div class="row" style="margin-top:14px"><button class="btn go">${esc(l.check)}</button>${undo}</div></form>`);
+    $('sA')?.focus();return}
+  if(M.phase==='ht'){
+    wrap(`<h2 style="font-size:clamp(26px,5vw,40px);margin-bottom:12px">${esc(l.halftime)}</h2>${ol(l.htSteps,-1)}
+    <p style="font-weight:800;margin:0 0 12px">${esc(l.kickoffN(pname(1-M.kick0)))}</p>
+    <div class="row"><button class="btn go" data-act="fHalf">${esc(l.secondHalf)}</button>${undo}</div>`);return}
+  if(M.phase==='end'){
+    let w=M.score[0]===M.score[1]?-1:(M.score[0]>M.score[1]?0:1),pens='';
+    if(w<0&&M.so){const a=M.so.k[0].filter(Boolean).length,b=M.so.k[1].filter(Boolean).length;w=a>b?0:1;pens=`${a}-${b} ${l.pens}`}
+    const shots=[0,1].map(p=>M.ev.filter(e=>e.p===p).length);
+    const lines=M.ev.map(e=>`<li>${e.m}' <b>${esc(e.t==='goal'?l.tlGoal(pname(e.p),e.k):l.tlSave(pname(1-e.p),pname(e.p)))}</b></li>`).join('');
+    v.innerHTML=sb()+`<div class="res goal">${esc(w<0?l.draw:(M.so?l.winsPens(pname(w)):l.wins(pname(w))))}</div>${pens?`<p class="center mut" style="margin:0">${esc(pens)}</p>`:''}
+    <p class="center mut" style="margin:6px 0 0">${esc(l.shotsLine(pname(0),shots[0],pname(1),shots[1]))}</p>
+    <div class="center" style="margin-top:14px"><div class="row">${w<0?`<button class="btn go" data-act="so">${esc(l.shootout)}</button>`:''}<button class="btn ${w<0?'':'go'}" data-act="again">${esc(l.again)}</button><button class="btn" data-act="quit">${esc(l.quit)}</button>${undo}</div></div>${lines?`<ol class="log">${lines}</ol>`:''}`}
+}
+function shotDone(goal){const l=L(),s=M.attacker,o=1-s,m=minute();if(goal)M.score[s]++;cele(goal);M.ev.push({m,t:goal?'goal':'save',p:s,k:M.shot});M.last=goal?l.evGoal(pname(s),m):l.evSave(pname(o),m);M.attacker=o;M.zone='mid';M.phase='duel';M.tie=false;M.sNums=false;checkHalf();scrollTo(0,0)}
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='shotForm')return;e.preventDefault();
+  const n=i=>{const x=$(i).value.trim();return x===''?NaN:Number(x)},ok=x=>Number.isInteger(x)&&x>=0&&x<=99;
+  const a=n('sA'),k=n('sK');if(!ok(a)||!ok(k)){$('rErr').textContent=L().errNum;$('rErr').classList.remove('hide');return}
+  snap();shotDone(a-(M.shot==='long'?10:0)>k);render();
+});
+function snap(){const c={...M};delete c.hist;M.hist.push(JSON.stringify(c));if(M.hist.length>40)M.hist.shift()}
+function checkHalf(){if(M.d>=M.per)M.phase=M.half===1?'ht':'end'}
+function flowAct(a,b){
+  const l=L(),s=M.attacker,o=1-s,A=pname(s),B=pname(o);
+  switch(a){
+    case 'fKick':snap();M.phase='duel';M.zone='mid';M.last='';return true;
+    case 'fLong':snap();M.shot='long';M.phase='shot';M.sNums=false;M.d++;M.last='';return true;
+    case 'fFoul':snap();M.foul[o]=true;M.shot='pen';M.phase='shot';M.sNums=false;M.d++;M.last='';return true;
+    case 'fGuess':snap();if(b.dataset.v==='1')shotDone(false);else M.sNums=true;return true;
+    case 'fHalf':snap();M.half=2;M.d=0;M.attacker=1-M.kick0;M.zone='mid';M.phase='duel';M.last='';return true;
+    case 'sub':{snap();const p=+b.dataset.p;if(M.subs[p]>0)M.subs[p]--;return true}
+    case 'endNow':snap();M.phase='end';return true;
+    case 'undo':{if(M.tie){M.tie=false;M.vals=null;return true}const h=M.hist.pop();if(!h)return true;const prev=JSON.parse(h);prev.hist=M.hist;M=prev;return true}
+  }
+  return null;
+}
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='flowForm')return;e.preventDefault();
+  const l=L(),n=i=>{const x=$(i).value.trim();return x===''?NaN:Number(x)},ok=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m;
+  const err=()=>{$('rErr').textContent=l.errNum;$('rErr').classList.remove('hide')};
+  const s=M.attacker,o=1-s,a=n('fA'),bb=n('fB');
+  if(!ok(a,99)||!ok(bb,99))return err();
+  const tie=a===bb;
+  if(tie&&!M.tie){M.tie=true;M.vals=[a,bb];render();return}
+  let w;
+  if(!tie)w=a>bb?s:o;else{const at=n('fAt'),bt=n('fBt');if(!ok(at,400)||!ok(bt,400))return err();w=at>bt?s:bt>at?o:-1}
+  M.tie=false;M.vals=null;snap();M.d++;
+  const A=pname(s),B=pname(o);
+  if(M.zone==='mid'){if(w===s){M.zone='att';M.last=l.evAdv(A)}else if(w===o){M.attacker=o;M.last=l.evSteal(B)}else M.last=l.evKeep(A)}
+  else{if(w===s){M.shot='chance';M.phase='shot';M.sNums=false;M.last=l.evChance(A)}else if(w===o){M.attacker=o;M.zone='mid';M.last=l.evClear(B)}else M.last=l.evCorner}
+  if(M.phase!=='shot')checkHalf();
+  render();scrollTo(0,0);
+});
+
 function act(a,b){
+  if(M&&M.mode==='flow'){const r=flowAct(a,b);if(r!==null)return r}
   const s=M?M.attacker:0,o=1-s;
   switch(a){
+    case 'gmode':keepNames();S.gmode=b.dataset.v;break;
+    case 'per':keepNames();S.per=+b.dataset.v;break;
     case 'size':keepNames();S.size=+b.dataset.v;break;
     case 'champ':keepNames();S.champ=b.dataset.v==='1';break;
     case 'start':keepNames();newMatch();break;

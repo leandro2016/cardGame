@@ -19,7 +19,21 @@ Player names, settings and the match in progress are saved in the browser you us
 - **Rounds:** 11 (official), 7 (quick) or No limit (end when you tap End match).
 - **Match type:** Friendly (cards go back to their owner) or Championship (round winner keeps the loser's card).
 
-## Official rules used
+## Real match mode (test)
+
+Choose **Game mode → Real match** on the start screen. Fewer, more realistic goals:
+
+- Your **goalkeeper stays in goal** all match. The other 10 cards play the duels, each once per half.
+- **Midfield battle:** Control vs Control. Win it → you move into the attacking third. Lose it → the other player has the ball.
+- **Attacking third:** Attack vs Defense. Any card can attack (forwards are just better). Win → chance on goal. Lose → counterattack.
+- **The shot:** count to 3 and both show fingers (1 left, 2 middle, 3 right). Keeper picks the same side → saved.
+  Wrong side → shooter's Attack vs goalkeeper's Defense: higher Attack is a goal (equal = saved).
+- Ties go to the Total. Still tied: in midfield you keep the ball; in attack it's a corner and the attack goes on.
+- **Long shot** from midfield (Attack counts 10 less) and one **foul in the box** per player (penalty, same shot method).
+- **Halftime** after 10 duels (or 6 in quick mode): all cards come back, subs allowed. Full time after the second half.
+- The app shows the pitch with the ball, a match clock (minute of each goal), and a timeline at the end.
+
+## Official rules used (Official mode)
 
 - **Team:** 14 cards each: 11 starters + 3 subs. Exactly 1 goalkeeper, max 5 players in defense, midfield or attack.
   Pick a formation (4-4-2, 4-3-3, 3-5-2…) and lay the cards face down.
@@ -57,7 +71,8 @@ Open the file in a text editor (VS Code is ideal) and search for:
 | Colours | `:root{` at the top (`--gold`, `--red`, `--blue`, grass `--g1/--g2`) |
 | Round screens and steps | `function renderPlay` |
 | What each button does | `function act(` |
-| Who wins a round | `const win=vs>vo` |
+| Who wins a round (official) | `const win=vs>vo` |
+| Real match mode | `function renderFlow`, `function flowAct`, `function shotDone` |
 | Rounds options | `[11,7,0]` |
 | Goal / save animation | `function cele(` and the `.cel` styles |
 
