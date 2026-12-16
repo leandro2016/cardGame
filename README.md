@@ -33,6 +33,21 @@ Choose **Game mode → Real match** on the start screen. Fewer, more realistic g
 - **Halftime** after 10 duels (or 6 in quick mode): all cards come back, subs allowed. Full time after the second half.
 - The app shows the pitch with the ball, a match clock (minute of each goal), and a timeline at the end.
 
+### Test rules in Real match mode (each can be switched off on the start screen)
+
+- **Choose your play** (in midfield, the player with the ball picks):
+  - *Short pass:* Control vs Control. Win → attacking third.
+  - *Dribble:* Attack vs Defense. Win → straight to a chance. Lose → they break fast into your attacking third.
+  - *Long ball:* your Control −10 vs their Defense. Win → one-on-one chance. Lose → they intercept.
+  - *Long shot:* shoot now, Attack counts 10 less.
+- **Defender options and cards:**
+  - *Normal tackle:* the usual duel.
+  - *Press (midfield only):* +10 to your number, but if you still lose, they get a chance.
+  - *Tactical foul:* stops the play but gives you a yellow card. In midfield they keep the ball and move forward;
+    in your third they get a free kick (shot where your keeper gets +5). Two yellows = red card: remove one of your cards.
+  - *Foul in the box:* once per match, penalty.
+- **Stoppage time:** at the end of each half the fourth official adds 1–3 extra duels (shown as 45+2').
+
 ## Official rules used (Official mode)
 
 - **Team:** 14 cards each: 11 starters + 3 subs. Exactly 1 goalkeeper, max 5 players in defense, midfield or attack.
